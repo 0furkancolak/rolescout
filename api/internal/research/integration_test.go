@@ -79,7 +79,7 @@ func newPipelineFixture(t *testing.T) pipelineFixture {
 	// The shipped job-site sources (kariyer.net, feeds and APIs of many employers)
 	// would read sites this fake internet does not have.
 	if _, err := pool.Exec(ctx, `UPDATE job_sources SET enabled = FALSE WHERE adapter IN
-		('kariyernet', 'remoteok', 'arbeitnow', 'himalayas', 'jobicy', 'themuse', 'weworkremotely', 'workingnomads', 'hnhiring')`); err != nil {
+		('kariyernet', 'techcareer', 'remoteok', 'arbeitnow', 'himalayas', 'jobicy', 'themuse', 'weworkremotely', 'workingnomads', 'hnhiring')`); err != nil {
 		t.Fatal(err)
 	}
 
