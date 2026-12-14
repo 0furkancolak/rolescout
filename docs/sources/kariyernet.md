@@ -1,5 +1,10 @@
 # Source Review - kariyer.net category lists (`kariyernet`)
 
+> **Sources off since 2026-12-14.** kariyer.net now answers every automated
+> client with a PerimeterX captcha (403), from the server and from a laptop
+> alike; a week of runs all failed. The sources stay configured and can be
+> turned back on with `admin sources enable -key <key>` if that changes.
+
 Reviewed: 2026-10-20
 Adapter: `kariyernet` (`api/internal/ingest/kariyernet`)
 

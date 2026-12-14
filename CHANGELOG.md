@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 include breaking changes, which are called out.
 
 ## [Unreleased]
+### Added
+- techcareer.net, a Turkish IT job site, is a new source (`techcareer`
+  adapter, one source, synced every 12 hours). See docs/sources/techcareer.md.
+
 ### Changed
 - "About me" (note and CV) is its own page with its own sidebar entry,
   separate from Research.
@@ -12,6 +16,8 @@ include breaking changes, which are called out.
   smaller) and show skeletons shaped like the content instead of spinners.
 
 ### Fixed
+- kariyer.net sources are switched off: the site answers automated clients
+  with a captcha, so every run failed and was retried every three hours.
 - Browsing all jobs now rates every job against your first profile, so the
   match score shows in the list and the job pane (`score_profile` on
   `GET /workspaces/{id}/jobs`); before, scores appeared only with a profile.
