@@ -6,7 +6,7 @@ source is one configured feed, such as one company's Greenhouse board.
 ## Rules
 - Only use access methods a source offers for this purpose: documented public
   APIs or feeds. The exception is pages a site serves to every visitor as its
-  job list (`jsonld`, `htmlpage`, `kariyernet`): they are read only where
+  job list (`jsonld`, `htmlpage`, `kariyernet`, `techcareer`): they are read only where
   `robots.txt` allows, politely and capped, and each has its own review. Do
   not bypass authentication, rate limits or robots rules, or use credentials
   that were not issued for this use.
@@ -87,7 +87,8 @@ docker compose run --rm admin companies list -status pending
 | `bamboohr` | BambooHR careers list | [bamboohr.md](bamboohr.md) |
 | `jsonld` | schema.org JobPosting data on company career sites | [jsonld.md](jsonld.md) |
 | `htmlpage` | job cards printed in the HTML of a company's own career page | [htmlpage.md](htmlpage.md) |
-| `kariyernet` | kariyer.net public category lists (cards only), paced and capped | [kariyernet.md](kariyernet.md) |
+| `kariyernet` | kariyer.net public category lists (cards only), paced and capped; **sources off** since the site answers with a captcha | [kariyernet.md](kariyernet.md) |
+| `techcareer` | techcareer.net public IT job list (list data only) | [techcareer.md](techcareer.md) |
 | `workday` | Workday career site endpoint, **off until reviewed** | [workday.md](workday.md) |
 | `remoteok` | Remote OK public JSON API (many employers) | [remoteok.md](remoteok.md) |
 | `arbeitnow` | Arbeitnow free job board API (Germany and neighbours) | [arbeitnow.md](arbeitnow.md) |
@@ -106,7 +107,10 @@ their snapshots are always marked incomplete and never close jobs.
 | Site | Reason |
 | --- | --- |
 | Remotive | The API is documented, but `robots.txt` disallows `/api/*` for every client, and its terms allow only a few requests a day. |
-| kariyer.net (more categories) | Pages are behind a PerimeterX captcha (403 to automated clients from the server and from a laptop alike). The `kariyernet` adapter stays, but more categories were not added: they could not be verified and bypassing bot detection is out of bounds. |
+| kariyer.net (more categories) | Pages are behind a PerimeterX captcha (403 to automated clients from the server and from a laptop alike). The `kariyernet` adapter stays, but its sources are off since 2026-12-14 (every run failed) and more categories were not added: bypassing bot detection is out of bounds. |
+| isbul.net | Readable, but its software categories held two jobs, neither a software role (2026-12-14). |
+| youthall.com | Internship and campus programmes, not jobs for experienced developers. |
+| coderspace.io, toptalent.co | Behind Cloudflare. |
 | eleman.net | `robots.txt` disallows the listing queries (`?t=`, `?tip=`, `?ilan_id=` ...). |
 | secretcv.com | `robots.txt` disallows the paged lists and search. |
 | yenibiris.com | Cloudflare challenge, also for `robots.txt`. |
