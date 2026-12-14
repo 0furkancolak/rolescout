@@ -214,4 +214,10 @@ func TestScoreBareRoleWordIsNotATitleMatch(t *testing.T) {
 	if _, _, ok := Score(p, job("Software Engineer", "remote", "react"), now); !ok {
 		t.Error("a role word plus a profile technology must stay")
 	}
+	if _, _, ok := Score(p, job("Software Engineer", "remote", "php"), now); ok {
+		t.Error("a role word whose known technologies share none with the profile must be dropped")
+	}
+	if _, _, ok := Score(p, job("Kıdemli Yazılım Mühendisi", "remote"), now); !ok {
+		t.Error("a role word with no known technologies must stay")
+	}
 }

@@ -63,8 +63,11 @@ func Score(p domain.ResearchProfile, j domain.Job, now time.Time) (int, []domain
 		}
 	}
 	// A profile that names its titles needs one of them, or a generic software
-	// role plus a shared technology: "Civil Engineer" must not reach it.
-	if len(p.TitleKeywords)+len(p.Keywords) > 0 && titleStrength < 2 && (titleStrength == 0 || techMatched == 0) {
+	// role ("Yazılım Mühendisi") whose known technologies share one with the
+	// profile. A job with no known technologies (list-only sources) cannot
+	// disprove it, so its role word is enough. "Civil Engineer" never is.
+	if len(p.TitleKeywords)+len(p.Keywords) > 0 && titleStrength < 2 &&
+		(titleStrength == 0 || techMatched == 0 && len(j.Technologies) > 0) {
 		return 0, nil, false
 	}
 
