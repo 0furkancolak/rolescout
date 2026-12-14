@@ -168,16 +168,50 @@ func TestScoreRegionalRemote(t *testing.T) {
 	}
 	worldwide, _, _ := Score(p, job("Remote", ""), now)
 	emea, reasons, _ := Score(p, job("Remote - EMEA", ""), now)
-	us, usReasons, _ := Score(p, job("Remote, United States", "US"), now)
-	if worldwide != emea || us >= emea {
-		t.Errorf("scores worldwide=%d emea=%d us=%d: a US-only remote job must rank below", worldwide, emea, us)
+	if worldwide != emea || len(reasons) == 0 {
+		t.Errorf("scores worldwide=%d emea=%d reasons %v", worldwide, emea, reasons)
 	}
-	if len(reasons) == 0 || usReasons[len(usReasons)-1].Code == "remote" {
-		t.Errorf("reasons: %v / %v", reasons, usReasons)
+	if _, _, ok := Score(p, job("Remote, United States", "US"), now); ok {
+		t.Error("a US-only remote job must not reach a TR profile")
+	}
+	if _, _, ok := Score(p, job("Remote - Americas", ""), now); ok {
+		t.Error("a remote job limited to another region must not reach a TR profile")
 	}
 	hybrid := job("Hybrid - Europe", "")
 	hybrid.WorkArrangement = "onsite"
 	if _, rs, ok := Score(domain.ResearchProfile{Countries: []string{"DE"}, Remote: domain.RemoteOnly}, hybrid, now); !ok {
 		t.Errorf("a job in the profile's region survives remote-only: %v", rs)
+	}
+}
+
+func TestScoreCountriesAreAFilter(t *testing.T) {
+	p := defaultProfile()
+	p.Countries = []string{"TR"}
+	us := job("Full Stack Developer", "onsite", "react")
+	us.CountryCode = strp("US")
+	if _, _, ok := Score(p, us, now); ok {
+		t.Error("an onsite job in another country must be dropped")
+	}
+	unknown := job("Full Stack Developer", "unknown", "react")
+	if _, _, ok := Score(p, unknown, now); ok {
+		t.Error("a job with no known place must be dropped when the profile names countries")
+	}
+	tr := job("Full Stack Developer", "onsite")
+	tr.CountryCode = strp("TR")
+	if _, _, ok := Score(p, tr, now); !ok {
+		t.Error("a job in the profile's country must stay")
+	}
+}
+
+func TestScoreBareRoleWordIsNotATitleMatch(t *testing.T) {
+	p := defaultProfile()
+	if _, _, ok := Score(p, job("Civil Engineer", "remote"), now); ok {
+		t.Error("a bare role word with no shared technology must be dropped")
+	}
+	if _, _, ok := Score(p, job("Sales Engineer", "remote", "react"), now); ok {
+		t.Error("a non-software engineer title must be dropped even with a shared technology")
+	}
+	if _, _, ok := Score(p, job("Software Engineer", "remote", "react"), now); !ok {
+		t.Error("a role word plus a profile technology must stay")
 	}
 }
