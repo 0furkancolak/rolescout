@@ -16,6 +16,13 @@ include breaking changes, which are called out.
   smaller) and show skeletons shaped like the content instead of spinners.
 
 ### Fixed
+- Research matches are no longer flooded with unrelated jobs. A profile's
+  countries and locations are now a filter: a job must be there, in a region
+  that includes them, or be remote with no country or region named. A profile
+  that names titles needs one of them in the job title, or a software role
+  ("software engineer", "developer") plus a shared technology; a bare
+  "engineer" (civil, sales, ASIC) no longer counts. One real profile went from
+  28,249 matches to 43.
 - kariyer.net sources are switched off: the site answers automated clients
   with a captcha, so every run failed and was retried every three hours.
 - Browsing all jobs now rates every job against your first profile, so the

@@ -26,7 +26,9 @@ const (
 var fullStackSynonyms = []string{"product engineer"}
 
 // devRoleWords give partial title credit when no profile keyword matches.
-var devRoleWords = []string{"engineer", "developer", "programmer", "geliştirici", "yazılım", "mühendis"}
+// A bare "engineer" is not one: civil, sales and ASIC engineers are not
+// software roles.
+var devRoleWords = []string{"software engineer", "developer", "programmer", "geliştirici", "yazılım"}
 
 // Score rates how well j fits p, from 0 to 100, and explains the score.
 // ok is false when a hard filter removes the job.
@@ -44,6 +46,30 @@ func Score(p domain.ResearchProfile, j domain.Job, now time.Time) (int, []domain
 	if p.Remote == domain.RemoteOnly && j.WorkArrangement == "onsite" && !inCountry && !inLocation && !inRegion {
 		return 0, nil, false
 	}
+	// Countries and locations are a filter, not a hint: only a remote job that
+	// names no country or region can still be open to the profile's places.
+	if len(p.Countries)+len(p.Locations) > 0 && !inCountry && !inLocation && !inRegion {
+		openRemote := j.WorkArrangement == "remote" && j.CountryCode == nil &&
+			(j.Location == nil || len(ingest.LocationRegions(*j.Location)) == 0)
+		if !openRemote {
+			return 0, nil, false
+		}
+	}
+	titleKw, titleStrength := titleMatch(p, title)
+	techMatched := 0
+	for _, t := range p.Technologies {
+		if slices.Contains(j.Technologies, strings.ToLower(t)) {
+			techMatched++
+		}
+	}
+	// A profile that names its titles needs one of them, or a generic software
+	// role ("Yazılım Mühendisi") whose known technologies share one with the
+	// profile. A job with no known technologies (list-only sources) cannot
+	// disprove it, so its role word is enough. "Civil Engineer" never is.
+	if len(p.TitleKeywords)+len(p.Keywords) > 0 && titleStrength < 2 &&
+		(titleStrength == 0 || techMatched == 0 && len(j.Technologies) > 0) {
+		return 0, nil, false
+	}
 
 	var reasons []domain.MatchReason
 	add := func(code string, params map[string]string) {
@@ -52,7 +78,7 @@ func Score(p domain.ResearchProfile, j domain.Job, now time.Time) (int, []domain
 	score := 0
 
 	// Title.
-	switch kw, strength := titleMatch(p, title); strength {
+	switch kw, strength := titleKw, titleStrength; strength {
 	case 3:
 		score += titleWeight
 		add("title", map[string]string{"value": kw})
@@ -68,12 +94,7 @@ func Score(p domain.ResearchProfile, j domain.Job, now time.Time) (int, []domain
 	if len(p.Technologies) == 0 {
 		score += techWeight / 2
 	} else {
-		matched := 0
-		for _, t := range p.Technologies {
-			if slices.Contains(j.Technologies, strings.ToLower(t)) {
-				matched++
-			}
-		}
+		matched := techMatched
 		if matched > 0 {
 			score += techWeight * matched / len(p.Technologies)
 			add("tech", map[string]string{"matched": strconv.Itoa(matched), "total": strconv.Itoa(len(p.Technologies))})
@@ -83,15 +104,8 @@ func Score(p domain.ResearchProfile, j domain.Job, now time.Time) (int, []domain
 	// Location and arrangement.
 	switch {
 	case j.WorkArrangement == "remote" && p.Remote != domain.OnsiteOK:
-		// A remote job open only to another country is worth less than one
-		// the profile's countries can take.
-		if len(p.Countries) > 0 && j.CountryCode != nil && !inCountry && !inRegion {
-			score += locationWeight / 3
-			add("remote_abroad", map[string]string{"value": *j.CountryCode})
-		} else {
-			score += locationWeight
-			add("remote", nil)
-		}
+		score += locationWeight
+		add("remote", nil)
 	case inCountry:
 		score += locationWeight
 		add("country", map[string]string{"value": *j.CountryCode})
