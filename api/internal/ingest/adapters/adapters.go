@@ -24,6 +24,7 @@ import (
 	"example.com/rolescout/api/internal/ingest/remoteok"
 	"example.com/rolescout/api/internal/ingest/rippling"
 	"example.com/rolescout/api/internal/ingest/teamtailor"
+	"example.com/rolescout/api/internal/ingest/techcareer"
 	"example.com/rolescout/api/internal/ingest/themuse"
 	"example.com/rolescout/api/internal/ingest/weworkremotely"
 	"example.com/rolescout/api/internal/ingest/workable"
@@ -78,6 +79,7 @@ func Registry(c *crawl.Client, o Options) ingest.Registry {
 		"remoteok":       remoteok.New(c),
 		"rippling":       rippling.New(c),
 		"teamtailor":     teamtailor.New(c),
+		"techcareer":     techcareer.New(c),
 		"themuse":        themuse.New(c),
 		"weworkremotely": weworkremotely.New(c),
 		"workable":       workable.New(c),
